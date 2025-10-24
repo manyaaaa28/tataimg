@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Title reverted -->
+    <title>Project Samadhaan – The Resolution Engine</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Heroicons -->
+    <script type="module" src="https://unpkg.com/heroicons@2.1.3/24/outline/index.js"></script>
+    <script type="module" src="https://unpkg.com/heroicons@2.1.3/24/solid/index.js"></script>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90' fill='%23D71921'>S</text></svg>">
+
+    <style>
+        /* --- Custom Styles & Variables --- */
+        :root {
+            --ai-red: #D71921;
+            --tata-grey: #4A4A4A;
+            --tata-silver: #F3F4F6;
+            --soft-blue: #EFF6FF;
+        }
+
+        /* Use Poppins as the default font */
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--tata-grey);
+        }
+
+        /* Custom Colors for Tailwind */
+        .bg-ai-red { background-color: var(--ai-red); }
+        .text-ai-red { color: var(--ai-red); }
+        .border-ai-red { border-color: var(--ai-red); }
+        .hover\:border-ai-red:hover { border-color: var(--ai-red); }
+        .hover\:text-ai-red:hover { color: var(--ai-red); }
+        .bg-tata-grey { background-color: var(--tata-grey); }
+        .text-tata-grey { color: var(--tata-grey); }
+        .bg-tata-silver { background-color: var(--tata-silver); }
+        .bg-soft-blue { background-color: var(--soft-blue); }
+        .accent-ai-red { accent-color: var(--ai-red); }
+        
+        /* --- Scroll Reveal Animations --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Splash Screen Animations --- */
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fade-out {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        @keyframes icon-sequence-in {
+            0% { opacity: 0; transform: scale(0.8) rotate(-25deg); }
+            70% { opacity: 1; transform: scale(1.1) rotate(10deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes icon-sequence-out {
+            0% { opacity: 1; transform: scale(1) rotate(0deg); }
+            30% { opacity: 1; transform: scale(1.1) rotate(5deg); }
+            100% { opacity: 0; transform: scale(0.7) rotate(-15deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.85; }
+        }
+        .splash-icon {
+            position: absolute;
+            width: 6rem; /* 96px */
+            height: 6rem; /* 96px */
+            color: var(--ai-red);
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        #splash-icon-plane {
+            animation: icon-sequence-in 0.8s ease-out 0.2s forwards,
+                       icon-sequence-out 0.6s ease-in 1.5s forwards;
+        }
+        #splash-icon-hotel {
+            animation: icon-sequence-in 0.8s ease-out 1.7s forwards,
+                       icon-sequence-out 0.6s ease-in 3.0s forwards;
+        }
+        #splash-icon-coins {
+            animation: icon-sequence-in 0.8s ease-out 3.2s forwards,
+                       pulse 1.5s ease-in-out 4.0s infinite;
+        }
+        #splash-screen.hidden {
+            animation: fade-out 0.8s 0.5s forwards;
+        }
+        
+        /* --- Background Cloud Animation --- */
+        .animated-clouds {
+            background: linear-gradient(-45deg, var(--soft-blue), white, #DBEAFE, white);
+            background-size: 400% 400%;
+            animation: gradient-flow 15s ease infinite;
+        }
+        @keyframes gradient-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* --- Synergy Diagram Flow Animation --- */
+        .flow-line {
+            position: relative;
+            border-top: 2px dashed var(--tata-grey);
+            opacity: 0.6;
+        }
+        .flow-line::after {
+            content: '';
+            position: absolute;
+            top: -7px;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            background-color: var(--ai-red);
+            border-radius: 50%;
+            animation: flow 3s linear infinite;
+        }
+        @keyframes flow {
+            from { left: 0; }
+            to { left: calc(100% - 12px); }
+        }
+
+        /* --- Demo App Styling --- */
+        .demo-screen {
+            display: none; /* Hidden by default */
+        }
+        .demo-screen.active {
+            display: block; /* Shown by JS */
+            animation: fade-in 0.5s ease;
+        }
+        /* Style for completed demo buttons */
+         .btn-completed {
+            background-color: #F0FDF4; /* green-50 */
+            border-color: #22C55E !important; /* green-500 */
+            color: #15803D; /* green-700 */
+            opacity: 0.8;
+            pointer-events: none; /* Make it unclickable */
+        }
+        .btn-completed .check-icon {
+            display: inline;
+        }
+
+
+        /* --- Analyzing Animation (Weather Sequence) --- */
+        .weather-icon {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            margin: auto;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        @keyframes weather-sequence {
+            0%, 100% { opacity: 0; transform: scale(0.8); }
+            20%, 60% { opacity: 1; transform: scale(1); } /* Fade in and hold */
+            80% { opacity: 0; transform: scale(0.9); } /* Fade out */
+        }
+        #analyze-icon-cloud {
+            animation: weather-sequence 1.2s ease-in-out 0s forwards;
+        }
+        #analyze-icon-rain {
+            animation: weather-sequence 1.2s ease-in-out 0.7s forwards; /* Overlap start */
+        }
+        #analyze-icon-bolt {
+             /* Fade in towards the end and stay visible */
+             animation: fade-in 0.5s ease-out 1.5s forwards;
+             transform: scale(1); /* Ensure it's full size */
+        }
+
+
+        /* --- Animated Checkmark --- */
+        .checkmark-circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 2;
+            stroke-miterlimit: 10;
+            stroke: #4BB543;
+            fill: none;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+        .checkmark-path {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            stroke-width: 3;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+        }
+        @keyframes stroke {
+            100% { stroke-dashoffset: 0; }
+        }
+
+        /* --- Nav Link Hover --- */
+        .nav-link {
+            position: relative;
+            padding-bottom: 4px;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background-color: var(--ai-red);
+            transition: all 0.3s ease-out;
+            transform: translateX(-50%);
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* --- Typewriter Effect --- */
+        #hero-subtitle {
+            min-height: 56px; /* Adjust based on 2 lines of text */
+        }
+        .type-cursor {
+            color: var(--tata-grey);
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+    </style>
+</head>
+<body class="bg-white overflow-hidden"> <!-- overflow-hidden to start, changed by JS -->
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="fixed inset-0 bg-white flex flex-col items-center justify-center z-[100]">
+        <div class="relative flex items-center justify-center w-32 h-32">
+            <svg id="splash-icon-plane" class="splash-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.875L6 12z" />
+            </svg>
+            <svg id="splash-icon-hotel" class="splash-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21M3 3h18M3 7.5h18M3 12h18m-4.5 9H12v-3.375c0-.621-.504-1.125-1.125-1.125h-1.5c-.621 0-1.125.504-1.125 1.125V21" />
+            </svg>
+            <svg id="splash-icon-coins" class="splash-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.25 7.756a4.5 4.5 0 100 8.488M7.5 10.5h5.25m-5.25 3h5.25M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        <h1 id="splash-title" class="text-2xl font-semibold text-tata-grey mt-4 opacity-0" style="animation: fade-in 1s 2s forwards;">Project Samadhaan</h1>
+        <!-- Subtitle reverted -->
+        <p id="splash-subtitle-static" class="text-lg text-gray-500 opacity-0" style="animation: fade-in 1s 2.5s forwards;">The Resolution Engine</p>
+    </div>
+    <!-- End Splash Screen -->
+
+
+    <header id="main-header" class="fixed top-0 left-0 w-full z-50 transition-all duration-300">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#home" class="text-2xl font-bold text-tata-grey">
+                Samadhaan<span class="text-ai-red">.</span>
+            </a>
+            <div class="hidden md:flex space-x-8">
+                <a href="#home" class="nav-link text-gray-600 hover:text-ai-red transition-colors">Home</a>
+                <a href="#solution" class="nav-link text-gray-600 hover:text-ai-red transition-colors">How It Works</a>
+                <a href="#synergy" class="nav-link text-gray-600 hover:text-ai-red transition-colors">Tata Synergy</a>
+                <a href="#impact" class="nav-link text-gray-600 hover:text-ai-red transition-colors">Impact</a>
+                <a href="#about" class="nav-link text-gray-600 hover:text-ai-red transition-colors">About</a>
+            </div>
+            <a href="#demo" class="hidden md:block bg-ai-red text-white px-6 py-2 rounded-full font-medium hover:bg-opacity-90 shadow-lg shadow-red-200 transition-all transform hover:scale-105">
+                Experience Demo
+            </a>
+            <button id="mobile-menu-btn" class="md:hidden text-tata-grey">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-xl flex flex-col items-center py-4 space-y-4">
+            <a href="#home" class="text-gray-600 hover:text-ai-red transition-colors">Home</a>
+            <a href="#solution" class="text-gray-600 hover:text-ai-red transition-colors">How It Works</a>
+            <a href="#synergy" class="text-gray-600 hover:text-ai-red transition-colors">Tata Synergy</a>
+            <a href="#impact" class="text-gray-600 hover:text-ai-red transition-colors">Impact</a>
+            <a href="#about" class="text-gray-600 hover:text-ai-red transition-colors">About</a>
+            <a href="#demo" class="w-3/4 text-center bg-ai-red text-white px-6 py-2 rounded-full font-medium">
+                Experience Demo
+            </a>
+        </div>
+    </header>
+
+    <main>
+        
+        <section id="home" class="relative min-h-screen flex items-center pt-24 md:pt-0 animated-clouds">
+            <div class="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-12">
+                <div class="md:w-1/2 text-center md:text-left reveal">
+                    <span class="text-ai-red font-semibold uppercase tracking-wider">Project Samadhaan</span>
+                    <!-- Headline reverted -->
+                    <h1 class="text-5xl md:text-6xl font-extrabold text-tata-grey mt-4 leading-tight">
+                        No more queues.
+                        <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-red-400">Just calm.</span>
+                    </h1>
+                    <!-- Subtitle text reverted -->
+                    <p id="hero-subtitle" class="text-lg text-gray-600 mt-6 max-w-lg mx-auto md:mx-0">
+                        <span class="type-cursor">|</span>
+                    </p>
+                    <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                        <a href="#demo" class="bg-ai-red text-white px-8 py-3 rounded-full text-lg font-semibold shadow-lg shadow-red-200 hover:bg-opacity-90 transition-all transform hover:scale-105">
+                            Experience the Demo
+                        </a>
+                        <a href="#solution" class="bg-white text-tata-grey px-8 py-3 rounded-full text-lg font-semibold shadow-md hover:shadow-xl transition-all border border-gray-200 transform hover:scale-105">
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="md:w-1/2 flex justify-center reveal" style="transition-delay: 200ms;">
+                     <!-- Phone Mockup reverted -->
+                    <div class="relative w-80 bg-tata-silver p-4 rounded-[40px] shadow-2xl border-8 border-gray-800">
+                        <div class="absolute top-4 left-1/2 -translate-x-1/2 w-20 h-5 bg-gray-800 rounded-b-lg"></div>
+                        <div class="bg-white rounded-[32px] overflow-hidden h-[600px] flex flex-col">
+                            <div class="bg-ai-red text-white p-4 flex justify-between items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                                    <path fill-rule="evenodd" d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z" clip-rule="evenodd" />
+                                </svg>
+                                <span class="font-semibold">Samadhaan</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                                    <path d="M10 3a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM10 8.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM11.5 15.5a1.5 1.5 0 10-3 0 1.5 1.5 0 003 0z" />
+                                </svg>
+                            </div>
+                            <div class="p-6 flex-1 flex flex-col justify-center items-center text-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16 text-ai-red opacity-80">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286zm0 13.036h.008v.008H12v-.008z" />
+                                </svg>
+                                <h3 class="font-bold text-lg text-tata-grey mt-4">Disruption Detected</h3>
+                                <p class="text-gray-500 text-sm mt-2">Your flight AI-804 is cancelled. Let's get this sorted.</p>
+                                <button class="mt-6 w-full bg-ai-red text-white py-3 rounded-lg font-semibold shadow">
+                                    View Options
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="solution" class="py-24 bg-tata-silver">
+            <div class="container mx-auto px-6">
+                <!-- Text reverted -->
+                <div class="text-center max-w-3xl mx-auto reveal">
+                    <span class="text-ai-red font-semibold uppercase tracking-wider">The Solution</span>
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-tata-grey mt-4">Simple, Swift, Seamless.</h2>
+                    <p class="text-lg text-gray-600 mt-6">
+                        Project Samadhaan connects to the Tata ecosystem to provide instant resolutions in three simple steps.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-8 mt-16">
+                     <!-- Cards reverted -->
+                    <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 transform transition-all duration-300 hover:scale-105 hover:shadow-xl reveal">
+                        <div class="bg-soft-blue w-16 h-16 rounded-full flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-ai-red">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.875L6 12z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-tata-grey mt-6 mb-3">Flight Rebooking</h3>
+                        <p class="text-gray-600">Instantly browse and select alternative Air India flights at no extra cost, right from your phone.</p>
+                    </div>
+                    
+                    <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 transform transition-all duration-300 hover:scale-105 hover:shadow-xl reveal" style="transition-delay: 200ms;">
+                        <div class="bg-soft-blue w-16 h-16 rounded-full flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-ai-red">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21M3 3h18M3 7.5h18M3 12h18m-4.5 9H12v-3.375c0-.621-.504-1.125-1.125-1.125h-1.5c-.621 0-1.125.504-1.125 1.125V21" />
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-tata-grey mt-6 mb-3">Hotel Integration</h3>
+                        <p class="text-gray-600">Automatically book a complimentary stay at the nearest Taj, Vivanta, or Ginger hotel with IHCL integration.</p>
+                    </div>
+                    
+                    <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 transform transition-all duration-300 hover:scale-105 hover:shadow-xl reveal" style="transition-delay: 400ms;">
+                        <div class="bg-soft-blue w-16 h-16 rounded-full flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-ai-red">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.25 7.756a4.5 4.5 0 100 8.488M7.5 10.5h5.25m-5.25 3h5.25M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-tata-grey mt-6 mb-3">Meal Vouchers via Neu</h3>
+                        <p class="text-gray-600">Receive instant meal vouchers as Tata NeuCoins, redeemable at airport lounges, cafes, and partner outlets.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="synergy" class="py-24 bg-white overflow-hidden">
+            <div class="container mx-auto px-6">
+                <div class="flex flex-col lg:flex-row items-center gap-16">
+                    <!-- Text reverted -->
+                    <div class="lg:w-1/2 text-center lg:text-left reveal">
+                        <span class="text-ai-red font-semibold uppercase tracking-wider">The Tata Synergy</span>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-tata-grey mt-4">
+                            Where technology meets trust.
+                        </h2>
+                        <p class="text-lg text-gray-600 mt-6">
+                            "Samadhaan" isn't just a tool; it's an engine that leverages the power of the Tata Group. By connecting Air India's passenger data with IHCL's hospitality and Tata Neu's digital commerce, we create a seamless, trusted resolution ecosystem.
+                        </p>
+                        <p class="text-lg text-gray-600 mt-4">
+                            This data flow ensures passengers are cared for, costs are managed, and brand loyalty is strengthened—the Tata way.
+                        </p>
+                    </div>
+                    
+                    <div class="lg:w-1/2 w-full reveal" style="transition-delay: 200ms;">
+                        <!-- Synergy Diagram reverted -->
+                        <div class="bg-tata-silver p-8 rounded-2xl shadow-lg border border-gray-100">
+                            <div class="flex justify-between items-center text-center font-semibold">
+                                <div class="w-1/4">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Air_India_Logo.svg/1200px-Air_India_Logo.svg.png" alt="Air India Logo" class="h-10 mx-auto mb-2 mix-blend-multiply opacity-80" onerror="this.src='https://placehold.co/100x40/f3f4f6/4a4a4a?text=Air+India'">
+                                    Air India
+                                </div>
+                                <div class="w-1/2 text-ai-red text-lg font-bold">
+                                    Project Samadhaan
+                                </div>
+                                <div class="w-1/4">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Tata_Neu_Logo.svg/1200px-Tata_Neu_Logo.svg.png" alt="Tata Neu Logo" class="h-10 mx-auto mb-2 mix-blend-multiply opacity-80" onerror="this.src='https://placehold.co/100x40/f3f4f6/4a4a4a?text=Tata+Neu'">
+                                    Tata Neu
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 space-y-6">
+                                <div class="flex items-center">
+                                    <div class="w-1/4 text-center">
+                                        <span class="text-sm font-medium p-2 bg-red-100 text-red-700 rounded">Disruption</span>
+                                    </div>
+                                    <div class="w-3/4 px-4">
+                                        <div class="flow-line"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <div class="w-1/4 text-center">
+                                        <span class="text-sm font-medium p-2 bg-blue-100 text-blue-700 rounded">Flight API</span>
+                                    </div>
+                                    <div class="w-3/4 px-4">
+                                        <div class="flow-line" style="animation-delay: -1s;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center">
+                                    <div class="w-1/4 text-center">
+                                        <span class="text-sm font-medium p-2 bg-yellow-100 text-yellow-700 rounded">IHCL API</span>
+                                    </div>
+                                    <div class="w-3/4 px-4">
+                                        <div class="flow-line" style="animation-delay: -2s;"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <div class="w-1/4 text-center">
+                                        <span class="text-sm font-medium p-2 bg-green-100 text-green-700 rounded">NeuCoin API</span>
+                                    </div>
+                                    <div class="w-3/4 px-4">
+                                        <div class="flow-line" style="animation-delay: -0.5s;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="demo" class="py-24 bg-soft-blue">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto reveal">
+                    <span class="text-ai-red font-semibold uppercase tracking-wider">Interactive Demo</span>
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-tata-grey mt-4">Experience Samadhaan in Action.</h2>
+                    <!-- Text reverted -->
+                    <p class="text-lg text-gray-600 mt-6">
+                        Enter a mock PNR (e.g., "ABCD12") and follow the simple, guided flow to see how a passenger resolves a flight cancellation in real-time.
+                    </p>
+                </div>
+                
+                <div class="mt-16 max-w-lg mx-auto bg-gray-800 rounded-[40px] shadow-2xl border-8 border-gray-800 reveal">
+                    <!-- Phone hardware buttons -->
+                    <div class="absolute top-1/2 left-0 -translate-y-1/2 w-2 h-16 bg-gray-800 rounded-r-md -ml-2"></div>
+                    <div class="absolute top-1/3 left-0 -translate-y-1/2 w-2 h-10 bg-gray-800 rounded-r-md -ml-2"></div>
+                    <div class="absolute top-1/3 right-0 translate-y-1/2 w-2 h-20 bg-gray-800 rounded-l-md -mr-2"></div>
+
+                    <div class="bg-white rounded-[32px] overflow-hidden min-h-[650px] flex flex-col">
+                        <!-- Phone status bar -->
+                        <div class="bg-white p-4 flex justify-between items-center border-b border-gray-200">
+                            <span class="text-sm font-medium text-gray-500">9:41 AM</span>
+                            <div class="w-24 h-5 bg-gray-800 rounded-b-lg"></div>
+                            <div class="flex space-x-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 text-gray-500"><path fill-rule="evenodd" d="M2 3.5A1.5 1.5 0 013.5 2h1.148a1.5 1.5 0 011.465 1.175l.716 3.223a1.5 1.5 0 01-1.052 1.767l-.933.267c-.41.117-.643.555-.48.95a11.542 11.542 0 006.254 6.254c.395.163.833-.07.95-.48l.267-.933a1.5 1.5 0 011.767-1.052l3.223.716A1.5 1.5 0 0118 15.352V16.5a1.5 1.5 0 01-1.5 1.5h-1.051a.75.75 0 01-.68-.433A12.001 12.001 0 012.43 4.18a.75.75 0 01-.432-.68V2.449z" clip-rule="evenodd" /></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 text-gray-500"><path fill-rule="evenodd" d="M1.34 6.915A6.5 6.5 0 017.5 3.5a.75.75 0 010 1.5A5 5 0 003.04 8.65a.75.75 0 01-1.02-.351 11.454 11.454 0 01-.68-1.385zM12.5 3.5a6.5 6.5 0 016.16 3.415 11.454 11.454 0 01-.68 1.385.75.75 0 01-1.02.351A5 5 0 0012.5 5a.75.75 0 010-1.5z" clip-rule="evenodd" /><path d="M6.75 12a.75.75 0 01.75-.75h5a.75.75 0 010 1.5h-5a.75.75 0 01-.75-.75zM10 3.75a.75.75 0 01.75.75v.01a.75.75 0 01-1.5 0V4.5a.75.75 0 01.75-.75zM10 6.5a.75.75 0 01.75.75v6a.75.75 0 01-1.5 0v-6a.75.75 0 01.75-.75zM13 8a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5a.75.75 0 01.75-.75zM7 8a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 017 8z" /></svg>
+                            </div>
+                        </div>
+
+                        <div id="demo-app" class="p-6 flex-1">
+                            
+                            <!-- Demo Screen 1: PNR -->
+                            <div id="demo-screen-1" class="demo-screen active">
+                                <div class="text-center mt-8">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Air_India_Logo.svg/1200px-Air_India_Logo.svg.png" alt="Air India Logo" class="h-12 mx-auto mb-4 opacity-80" onerror="this.src='https://placehold.co/100x48/ffffff/4a4a4a?text=Air+India'">
+                                    <h3 class="text-xl font-bold text-tata-grey">Welcome, Passenger</h3>
+                                    <p class="text-gray-500 mt-2">Please enter your PNR to retrieve your booking.</p>
+                                    
+                                    <div class="mt-8">
+                                        <label for="pnr" class="block text-sm font-medium text-gray-700 text-left">PNR Number</label>
+                                        <input type="text" id="pnr" value="ABCD12" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-ai-red focus:border-transparent">
+                                    </div>
+                                    
+                                    <button id="pnr-submit-btn" class="demo-btn mt-6 w-full bg-ai-red text-white py-3 rounded-lg font-semibold shadow hover:bg-opacity-90 transition-all" data-target="demo-screen-analyzing">
+                                        Check Booking
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Demo Screen Analyzing (MODIFIED Icons) -->
+                            <div id="demo-screen-analyzing" class="demo-screen">
+                                <div class="text-center pt-16 flex flex-col items-center">
+                                    <!-- Container for sequential icons -->
+                                    <div class="relative w-24 h-24 mb-6">
+                                        <!-- Cloud Icon -->
+                                        <svg id="analyze-icon-cloud" class="weather-icon w-16 h-16 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.502 4.502 0 0 0 2.25 15Z" />
+                                        </svg>
+                                        <!-- Rain Icon (Cloud Arrow Down) -->
+                                        <svg id="analyze-icon-rain" class="weather-icon w-16 h-16 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
+                                        </svg>
+                                        <!-- Bolt Icon -->
+                                        <svg id="analyze-icon-bolt" class="weather-icon w-16 h-16 text-yellow-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                             <path stroke-linecap="round" stroke-linejoin="round" d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z" />
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-tata-grey mt-4">Analyzing Data...</h3>
+                                    <p class="text-gray-500 mt-2">Checking latest flight status...</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Demo Screen 2: Options (Restored) -->
+                            <div id="demo-screen-2" class="demo-screen">
+                                <div class="text-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16 text-ai-red opacity-80 mx-auto">
+                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286zm0 13.036h.008v.008H12v-.008z" />
+                                    </svg>
+                                    <h3 class="text-2xl font-bold text-tata-grey mt-4">Disruption Detected</h3>
+                                    <p class="text-gray-500 mt-2">We're sorry, your flight <span class="font-semibold text-tata-grey">AI-804 to Mumbai</span> has been cancelled due to weather.</p>
+                                    <p class="text-gray-500 mt-1">Please select from the complimentary options below.</p>
+
+                                    <div class="mt-8 space-y-4">
+                                        <button id="btn-select-flight" class="demo-btn w-full bg-white border-2 border-ai-red text-ai-red py-4 rounded-lg font-semibold shadow-sm transition-all hover:bg-red-50 flex items-center justify-center" data-target="demo-screen-3">
+                                            <span class="check-icon hidden mr-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5 text-green-600"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" /></svg>
+                                            </span>
+                                            <span>✈️ &nbsp; Rebook New Flight</span>
+                                        </button>
+                                        <button id="btn-select-hotel" class="demo-btn w-full bg-white border border-gray-300 text-tata-grey py-4 rounded-lg font-semibold shadow-sm transition-all hover:bg-gray-50 flex items-center justify-center" data-target="demo-screen-4">
+                                            <span class="check-icon hidden mr-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5 text-green-600"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" /></svg>
+                                            </span>
+                                            <span>🏨 &nbsp; Book Hotel (1 Night)</span>
+                                        </button>
+                                        <button id="btn-select-vouchers" class="demo-btn w-full bg-white border border-gray-300 text-tata-grey py-4 rounded-lg font-semibold shadow-sm transition-all hover:bg-gray-50 flex items-center justify-center" data-target="demo-screen-5">
+                                             <span class="check-icon hidden mr-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5 text-green-600"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" /></svg>
+                                            </span>
+                                            <span>💰 &nbsp; Get Meal Vouchers</span>
+                                        </button>
+                                        
+                                        <button id="btn-confirm-all" class="demo-btn hidden w-full bg-green-600 text-white py-4 rounded-lg font-semibold shadow-lg transition-all hover:bg-green-700 mt-4" data-target="demo-screen-6">
+                                            Review & Confirm Selections
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Demo Screen 3: Flight Select (Restored) -->
+                             <div id="demo-screen-3" class="demo-screen">
+                                <h3 class="text-xl font-bold text-tata-grey mb-4">Select a New Flight</h3>
+                                <div class="space-y-4">
+                                    <label class="block p-4 border border-gray-300 rounded-lg has-[:checked]:bg-soft-blue has-[:checked]:border-ai-red transition-all cursor-pointer">
+                                        <input type="radio" name="flight-option" value="AI-806 (Tomorrow, 9:00 AM)" class="mr-2 accent-ai-red">
+                                        <span class="font-semibold">AI-806 (Tomorrow)</span>
+                                        <span class="block text-sm text-gray-500">Departs: 9:00 AM, Arrives: 11:05 AM</span>
+                                    </label>
+                                    <label class="block p-4 border border-gray-300 rounded-lg has-[:checked]:bg-soft-blue has-[:checked]:border-ai-red transition-all cursor-pointer">
+                                        <input type="radio" name="flight-option" value="AI-864 (Tomorrow, 1:30 PM)" class="mr-2 accent-ai-red" checked>
+                                        <span class="font-semibold">AI-864 (Tomorrow)</span>
+                                        <span class="block text-sm text-gray-500">Departs: 1:30 PM, Arrives: 3:35 PM</span>
+                                    </label>
+                                </div>
+                                <button id="btn-confirm-flight" class="demo-btn mt-8 w-full bg-ai-red text-white py-3 rounded-lg font-semibold shadow transition-all" data-target="demo-screen-2">
+                                    Confirm New Flight
+                                </button>
+                                <button class="demo-btn mt-4 w-full text-center text-gray-500" data-target="demo-screen-2">Back to options</button>
+                            </div>
+                            
+                            <!-- Demo Screen 4: Hotel Confirm (Restored) -->
+                            <div id="demo-screen-4" class="demo-screen">
+                                <h3 class="text-xl font-bold text-tata-grey mb-4">Confirm Your Stay</h3>
+                                <div class="p-4 border border-gray-200 rounded-lg shadow-sm">
+                                    <img src="https://assets.gqindia.com/photos/5cdc6032e994c8ee73b64f9f/master/pass/taj-hotel-mumbai.jpg" class="w-full h-32 object-cover rounded-lg" alt="Taj Hotel" onerror="this.src='https://placehold.co/600x400/ef4444/white?text=Hotel+Image'">
+                                    <h4 class="font-bold text-lg mt-3">Taj Vivanta, Airport</h4>
+                                    <p class="text-sm text-gray-500">Includes: 1 Night Stay, Dinner & Breakfast</p>
+                                    <p class="text-sm font-semibold text-green-600 mt-2">Cost: Complimentary</p>
+                                </div>
+                                <button id="btn-confirm-hotel" class="demo-btn mt-8 w-full bg-ai-red text-white py-3 rounded-lg font-semibold shadow transition-all" data-target="demo-screen-2">
+                                    Book Hotel
+                                </button>
+                                <button class="demo-btn mt-4 w-full text-center text-gray-500" data-target="demo-screen-2">Back to options</button>
+                            </div>
+
+                            <!-- Demo Screen 5: Vouchers Confirm (Restored) -->
+                            <div id="demo-screen-5" class="demo-screen">
+                                <h3 class="text-xl font-bold text-tata-grey mb-4">Confirm Meal Vouchers</h3>
+                                <div class="p-6 border border-gray-200 rounded-lg shadow-sm text-center">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Tata_Neu_Logo.svg/1200px-Tata_Neu_Logo.svg.png" alt="Tata Neu" class="h-10 mx-auto mix-blend-multiply opacity-80" onerror="this.src='https://placehold.co/100x40/ffffff/4a4a4a?text=Tata+Neu'">
+                                    <p class="text-lg font-semibold text-tata-grey mt-4">Credit 1,500 NeuCoins</p>
+                                    <p class="text-sm text-gray-500">(Value: ₹1,500) for meals.</p>
+                                </div>
+                                <button id="btn-confirm-vouchers" class="demo-btn mt-8 w-full bg-ai-red text-white py-3 rounded-lg font-semibold shadow transition-all" data-target="demo-screen-2">
+                                    Get Vouchers
+                                </button>
+                                <button class="demo-btn mt-4 w-full text-center text-gray-500" data-target="demo-screen-2">Back to options</button>
+                            </div>
+
+                            <!-- Demo Screen 6: Summary Screen (Restored) -->
+                            <div id="demo-screen-6" class="demo-screen">
+                                <h3 class="text-2xl font-bold text-tata-grey mb-6 text-center">Review Your Selections</h3>
+                                <div class="space-y-4">
+                                    <!-- Dynamic content added by JS -->
+                                    <div id="summary-flight" class="hidden p-4 bg-soft-blue border border-blue-200 rounded-lg">
+                                        <h4 class="font-semibold text-lg text-blue-800">✈️ New Flight</h4>
+                                        <p id="summary-flight-details" class="text-tata-grey mt-1"></p>
+                                    </div>
+                                    <div id="summary-hotel" class="hidden p-4 bg-soft-blue border border-blue-200 rounded-lg">
+                                        <h4 class="font-semibold text-lg text-blue-800">🏨 Hotel Stay</h4>
+                                        <p id="summary-hotel-details" class="text-tata-grey mt-1"></p>
+                                    </div>
+                                    <div id="summary-vouchers" class="hidden p-4 bg-soft-blue border border-blue-200 rounded-lg">
+                                        <h4 class="font-semibold text-lg text-blue-800">💰 Meal Vouchers</h4>
+                                        <p id="summary-vouchers-details" class="text-tata-grey mt-1"></p>
+                                    </div>
+                                </div>
+                                
+                                <button class="demo-btn mt-8 w-full bg-green-600 text-white py-3 rounded-lg font-semibold shadow transition-all hover:bg-green-700" data-target="demo-screen-success">
+                                    Confirm & Resolve
+                                </button>
+                                <button class="demo-btn mt-4 w-full text-center text-gray-500" data-target="demo-screen-2">Back & Edit</button>
+                            </div>
+
+                            <!-- Demo Screen Success (Restored) -->
+                            <div id="demo-screen-success" class="demo-screen">
+                                <div class="text-center flex flex-col items-center justify-center pt-12">
+                                    <div class="w-24 h-24">
+                                        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                            <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                                            <path class="checkmark-path" fill="none" stroke="#4BB543" stroke-width="4" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-2xl font-bold text-tata-grey mt-6">All Set!</h3>
+                                    <p class="text-lg text-gray-600 mt-2">Your resolution is confirmed.</p>
+                                    <p class="text-gray-500 mt-4">Your new itinerary and vouchers have been sent to your registered email and mobile number.</p>
+                                    <button id="btn-start-over" class="demo-btn mt-8 w-full bg-gray-200 text-tata-grey py-3 rounded-lg font-semibold transition-all" data-target="demo-screen-1">
+                                        Start Over
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="impact" class="py-24 bg-white">
+            <div class="container mx-auto px-6">
+                 <!-- Text reverted -->
+                <div class="text-center max-w-3xl mx-auto reveal">
+                    <span class="text-ai-red font-semibold uppercase tracking-wider">Impact & Benefits</span>
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-tata-grey mt-4">A Win-Win Resolution.</h2>
+                    <p class="text-lg text-gray-600 mt-6">
+                        This platform benefits everyone, from the passenger at the gate to the entire Tata ecosystem.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-12 mt-16">
+                     <!-- Impact Cards reverted -->
+                    <div class="bg-tata-silver p-8 rounded-2xl shadow-lg border border-gray-100 reveal transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-ai-red">
+                        <h3 class="text-3xl font-bold text-tata-grey mb-6">Passenger Perspective</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-6 h-6 text-green-500 flex-shrink-0 mt-1"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" /></svg>
+                                <div>
+                                    <h4 class="font-semibold text-lg">Stress-Free Resolution</h4>
+                                    <p class="text-gray-600">Eliminates anxiety and long queues. Get immediate answers and solutions.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-6 h-6 text-green-500 flex-shrink-0 mt-1"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" /></svg>
+                                <div>
+                                    <h4 class="font-semibold text-lg">Empowerment & Control</h4>
+                                    <p class="text-gray-600">Passengers choose their preferred solution (flight, hotel) instantly.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-6 h-6 text-green-500 flex-shrink-0 mt-1"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" /></svg>
+                                <div>
+                                    <h4 class="font-semibold text-lg">Immediate Compensation</h4>
+                                    <p class="text-gray-600">Vouchers and bookings are confirmed in seconds, not hours or days.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-tata-silver p-8 rounded-2xl shadow-lg border border-gray-100 reveal transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-blue-500" style="transition-delay: 200ms;">
+                        <h3 class="text-3xl font-bold text-tata-grey mb-6">Tata Ecosystem Benefits</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-6 h-6 text-blue-500 flex-shrink-0 mt-1"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-11.25a.75.75 0 00-1.5 0v4.59L7.3 9.24a.75.75 0 00-1.1 1.02l3.25 3.5a.75.75 0 001.1 0l3.25-3.5a.75.75 0 10-1.1-1.02l-1.95 2.1V6.75z" clip-rule="evenodd" /></svg>
+                                <div>
+                                    <h4 class="font-semibold text-lg">Operational Cost Savings</h4>
+                                    <p class="text-gray-600">Reduces load on ground staff and call centers by automating resolution.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-6 h-6 text-blue-500 flex-shrink-0 mt-1"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-1.25-4.25a.75.75 0 011.04-1.08l2.5 2.25a.75.75 0 11-1.04 1.08l-2.5-2.25zM10 11.25a.75.75 0 01-.75-.75V6a.75.75 0 011.5 0v4.5a.75.75 0 01-.75.75z" clip-rule="evenodd" /></svg>
+                                <div>
+                                    <h4 class="font-semibold text-lg">Increased Brand Loyalty</h4>
+                                    <p class="text-gray-600">Turns a negative experience into a positive, seamless one, building trust.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-6 h-6 text-blue-500 flex-shrink-0 mt-1"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM11 7a.75.75 0 01.75.75v5.5a.75.75 0 01-1.5 0v-5.5A.75.75 0 0111 7zM9 9a.75.75 0 00-.75.75v3.5a.75.75 0 001.5 0v-3.5A.75.75 0 009 9zM7 11.25a.75.75 0 01.75-.75h.008a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 017 11.25zM13 9.75a.75.75 0 00-.75.75v1.5a.75.75 0 001.5 0v-1.5a.75.75 0 00-.75-.75z" clip-rule="evenodd" /></svg>
+                                <div>
+                                    <h4 class="font-semibold text-lg">Deepens Ecosystem Synergy</h4>
+                                    <p class="text-gray-600">Drives revenue to IHCL and promotes Tata Neu as a central digital wallet.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="py-24 bg-tata-silver">
+            <div class="container mx-auto px-6 grid md:grid-cols-2 gap-16">
+                 <!-- Text reverted -->
+                <div class="reveal">
+                    <h2 class="text-3xl font-extrabold text-tata-grey mb-6">About Project Samadhaan</h2>
+                    <p class="text-lg text-gray-600 mb-4">
+                        "Samadhaan" (Hindi for "Resolution") was born as a <strong>conceptual entry for the Tata Imagination Challenge</strong> with a singular vision: to solve one of the most stressful parts of air travel.
+                    </p>
+                    <p class="text-gray-600">
+                       It is a conceptual prototype designed for the TATA Imagination Challenge, demonstrating how the group's diverse assets can be unified by technology to create unparalleled customer experiences. It represents a futuristic, empathetic, and efficient approach to service.
+                    </p>
+                </div>
+                
+                <div class="reveal" style="transition-delay: 200ms;">
+                    <h2 class="text-3xl font-extrabold text-tata-grey mb-6">Get in Touch</h2>
+                    <form id="contact-form" action="#" method="POST">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+                                <input type="text" id="name" class-="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-ai-red">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                                <input type="email" id="email" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-ai-red">
+                            </div>
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-gray-700">Message</label>
+                                <textarea id="message" rows="4" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-ai-red"></textarea>
+                            </div>
+                            <div>
+                                <button type="submit" class="w-full bg-ai-red text-white px-8 py-3 rounded-full text-lg font-semibold shadow-lg shadow-red-200 hover:bg-opacity-90 transition-all">
+                                    Send Message
+                                </button>
+                            </div>
+                            <div id="contact-form-success" class="hidden text-center text-green-700 font-semibold">
+                                Thank you! Your message has been sent.
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Redesigned Footer -->
+    <footer class="bg-tata-grey text-white">
+        <div class="container mx-auto px-6 py-16">
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-12">
+                <!-- Column 1: Brand -->
+                <div class="col-span-2 lg:col-span-2">
+                    <a href="#home" class="text-3xl font-bold text-white">
+                        Samadhaan<span class="text-ai-red">.</span>
+                    </a>
+                    <p class="text-gray-400 mt-4 max-w-sm">
+                        A conceptual prototype entry for the Tata Imagination Challenge, designed to turn flight disruption chaos into a calm, resolved experience.
+                    </p>
+                </div>
+
+                <!-- Column 2: Quick Links -->
+                <div class="col-span-1">
+                    <h4 class="text-lg font-semibold mb-4 uppercase tracking-wider">Navigation</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-300 hover:text-white transition-colors">Home</a></li>
+                        <li><a href="#solution" class="text-gray-300 hover:text-white transition-colors">How It Works</a></li>
+                        <li><a href="#synergy" class="text-gray-300 hover:text-white transition-colors">Tata Synergy</a></li>
+                        <li><a href="#demo" class="text-gray-300 hover:text-white transition-colors">Demo</a></li>
+                        <li><a href="#impact" class="text-gray-300 hover:text-white transition-colors">Impact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Concept -->
+                <div class="col-span-1">
+                    <h4 class="text-lg font-semibold mb-4 uppercase tracking-wider">The Concept</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#about" class="text-gray-300 hover:text-white transition-colors">About TIC</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors">The Problem</a></li>
+                        <li><a href="#solution" class="text-gray-300 hover:text-white transition-colors">The Solution</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Column 4: Social (Mock) -->
+                <div class="col-span-2 md:col-span-1">
+                    <h4 class="text-lg font-semibold mb-4 uppercase tracking-wider">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clip-rule="evenodd" /></svg>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" /></svg>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" clip-rule="evenodd" /></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bottom Bar -->
+            <div class="mt-12 pt-8 border-t border-gray-700 flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                <p class="text-gray-400 text-sm">© 2025 Project Samadhaan. A Conceptual Prototype.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-white text-sm">Privacy Policy</a>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm">Terms of Use</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. Splash Screen Logic ---
+            const splashScreen = document.getElementById('splash-screen');
+            const mainContent = document.querySelector('body');
+            const splashDuration = 5200; 
+            
+            setTimeout(() => {
+                splashScreen.classList.add('hidden');
+                mainContent.style.overflowY = 'auto'; 
+            }, splashDuration); 
+            
+            setTimeout(() => {
+                splashScreen.style.display = 'none';
+            }, splashDuration + 1300); // 6500
+
+            
+            // --- 2. Navbar Scroll Logic ---
+            const header = document.getElementById('main-header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    header.classList.add('bg-white/95', 'shadow-lg', 'backdrop-blur-sm');
+                } else {
+                    header.classList.remove('bg-white/95', 'shadow-lg', 'backdrop-blur-sm');
+                }
+            });
+
+            
+            // --- 3. Mobile Menu Toggle ---
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            
+            // --- 4. Scroll Reveal Logic ---
+            const revealElements = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            revealElements.forEach(el => {
+                observer.observe(el);
+            });
+
+            // --- 5. Typewriter Effect ---
+            // Text reverted
+            const typeText = "Turning flight disruption chaos into a calm, resolved experience. Instantly manage cancellations, hotels, and meals—all powered by the Tata ecosystem.";
+            const typeElement = document.getElementById('hero-subtitle');
+            let charIndex = 0;
+
+            function typeWriter() {
+                if (charIndex < typeText.length) {
+                    typeElement.innerHTML = typeText.substring(0, charIndex + 1) + '<span class="type-cursor">|</span>';
+                    charIndex++;
+                    setTimeout(typeWriter, 40); // Slightly slower speed
+                } else {
+                    typeElement.innerHTML = typeText; 
+                }
+            }
+            setTimeout(typeWriter, splashDuration + 300); 
+
+            
+            // --- 6. Interactive Demo Logic (RESTORED & MODIFIED for analyzing screen) ---
+            const demoApp = document.getElementById('demo-app');
+            const allDemoScreens = demoApp.querySelectorAll('.demo-screen');
+            const allDemoButtons = demoApp.querySelectorAll('.demo-btn');
+            const pnrSubmitBtn = document.getElementById('pnr-submit-btn'); 
+
+            // Restore demo state management
+            let demoState = {
+                flight: false,
+                hotel: false,
+                vouchers: false,
+                flightChoice: "",
+                hotelChoice: "Taj Vivanta, Airport", 
+                voucherChoice: "1,500 NeuCoins" 
+            };
+
+            const btnSelectFlight = document.getElementById('btn-select-flight');
+            const btnSelectHotel = document.getElementById('btn-select-hotel');
+            const btnSelectVouchers = document.getElementById('btn-select-vouchers');
+            const btnConfirmAll = document.getElementById('btn-confirm-all');
+
+             // Restore function to update buttons on screen 2
+            function updateScreen2Buttons() {
+                // Update Flight Button
+                if (demoState.flight) {
+                    btnSelectFlight.classList.add('btn-completed');
+                } else {
+                    btnSelectFlight.classList.remove('btn-completed');
+                }
+
+                // Update Hotel Button
+                if (demoState.hotel) {
+                    btnSelectHotel.classList.add('btn-completed');
+                } else {
+                    btnSelectHotel.classList.remove('btn-completed');
+                }
+
+                // Update Vouchers Button
+                if (demoState.vouchers) {
+                    btnSelectVouchers.classList.add('btn-completed');
+                } else {
+                    btnSelectVouchers.classList.remove('btn-completed');
+                }
+
+                // Show/Hide Confirm All button
+                if (demoState.flight || demoState.hotel || demoState.vouchers) {
+                    btnConfirmAll.classList.remove('hidden');
+                } else {
+                    btnConfirmAll.classList.add('hidden');
+                }
+            }
+            
+            // Restore reset function
+            function resetDemoState() {
+                demoState.flight = false;
+                demoState.hotel = false;
+                demoState.vouchers = false;
+                demoState.flightChoice = "";
+                const flightRadios = document.querySelectorAll('input[name="flight-option"]');
+                if (flightRadios.length > 1) { // Check if radios exist
+                   flightRadios[1].checked = true; // Default back to second option
+                }
+                updateScreen2Buttons();
+            }
+
+            // Restore summary update function
+            function updateSummaryScreen() {
+                const summaryFlight = document.getElementById('summary-flight');
+                const summaryHotel = document.getElementById('summary-hotel');
+                const summaryVouchers = document.getElementById('summary-vouchers');
+
+                if (demoState.flight) {
+                    document.getElementById('summary-flight-details').textContent = demoState.flightChoice;
+                    summaryFlight.classList.remove('hidden');
+                } else {
+                    summaryFlight.classList.add('hidden');
+                }
+
+                if (demoState.hotel) {
+                    document.getElementById('summary-hotel-details').textContent = demoState.hotelChoice;
+                    summaryHotel.classList.remove('hidden');
+                } else {
+                    summaryHotel.classList.add('hidden');
+                }
+
+                if (demoState.vouchers) {
+                    document.getElementById('summary-vouchers-details').textContent = demoState.voucherChoice;
+                    summaryVouchers.classList.remove('hidden');
+                } else {
+                    summaryVouchers.classList.add('hidden');
+                }
+            }
+
+
+            // Function to switch screens (kept from previous)
+            function switchScreen(targetScreenId) {
+                allDemoScreens.forEach(screen => screen.classList.remove('active'));
+                const targetScreen = document.getElementById(targetScreenId);
+                if (targetScreen) {
+                    targetScreen.classList.add('active');
+                }
+                 // Reset checkmark animation if switching to success screen
+                if (targetScreenId === 'demo-screen-success') {
+                     // Also reset state if landing on success
+                     resetDemoState(); 
+                     const checkmarkCircle = targetScreen.querySelector('.checkmark-circle');
+                     const checkmarkPath = targetScreen.querySelector('.checkmark-path');
+                     const newCircle = checkmarkCircle.cloneNode(true);
+                     const newPath = checkmarkPath.cloneNode(true);
+                     checkmarkCircle.parentNode.replaceChild(newCircle, checkmarkCircle);
+                     checkmarkPath.parentNode.replaceChild(newPath, checkmarkPath);
+                }
+                 // Update screen 2 buttons if navigating back to it
+                 if (targetScreenId === 'demo-screen-2') {
+                    updateScreen2Buttons();
+                }
+                 // Update summary screen if navigating to it
+                 if (targetScreenId === 'demo-screen-6') {
+                    updateSummaryScreen();
+                }
+            }
+
+            // PNR Submit Button Logic (MODIFIED)
+            pnrSubmitBtn.addEventListener('click', () => {
+                const targetScreenId = pnrSubmitBtn.dataset.target; // Should be demo-screen-analyzing
+                switchScreen(targetScreenId);
+
+                // Simulate analysis delay
+                setTimeout(() => {
+                    // TARGET SCREEN IS NOW demo-screen-2 (original disruption screen)
+                    switchScreen('demo-screen-2'); 
+                }, 2500); // 2.5 seconds delay
+            });
+
+
+            // Logic for all other buttons (RESTORED/MODIFIED)
+            allDemoButtons.forEach(button => {
+                // Skip the PNR button as it has custom logic now
+                if (button.id === 'pnr-submit-btn') return; 
+
+                button.addEventListener('click', () => {
+                    const targetScreenId = button.dataset.target;
+
+                     // --- Restore state updates ---
+                    switch (button.id) {
+                        case 'btn-confirm-flight':
+                            demoState.flight = true;
+                            const selectedFlight = document.querySelector('input[name="flight-option"]:checked');
+                            if (selectedFlight) {
+                                demoState.flightChoice = selectedFlight.value; 
+                            }
+                            break;
+                        case 'btn-confirm-hotel':
+                            demoState.hotel = true;
+                            // hotelChoice is static, no need to read from DOM
+                            break;
+                        case 'btn-confirm-vouchers':
+                            demoState.vouchers = true;
+                             // voucherChoice is static, no need to read from DOM
+                            break;
+                        case 'btn-start-over':
+                             // Reset is handled within switchScreen function now
+                            break;
+                         // btn-confirm-all only navigates, state update happens before via updateSummaryScreen in switchScreen
+                    }
+                    // --- End Restore state updates ---
+
+                    switchScreen(targetScreenId);
+                });
+            });
+
+            // --- 7. Contact Form Logic ---
+            const contactForm = document.getElementById('contact-form');
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const successMessage = document.getElementById('contact-form-success');
+                successMessage.classList.remove('hidden');
+                contactForm.reset();
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 3000);
+            });
+
+             // Initialize button states on load (in case of refresh)
+             updateScreen2Buttons();
+
+        });
+    </script>
+
+</body>
+</html>
+
